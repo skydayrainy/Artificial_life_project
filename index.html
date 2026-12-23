@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neutral drift lab · Artificial Life</title>
+<link rel="stylesheet" href="lab.css">
+<script src="escape_data.js"></script>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap mast-row">
+    <a class="wordmark" href="#overview"><span class="symbol" aria-hidden="true"><i></i><i></i><i></i></span>Neutral drift lab</a>
+    <nav aria-label="Study sections"><a href="#escape">Escape</a><a href="#memory">Revisits</a><a href="#sat">SATLIB</a><a href="#resources">Resources</a></nav>
+    <div class="help-links">
+      <a class="guide notes" href="feedback.html#review">About</a>
+      <a class="guide" href="feedback.html#robot">Sandbox</a>
+    </div>
+  </div>
+</header>
+<main id="overview">
+  <section class="hero">
+    <div class="wrap columns">
+      <div class="hero-text">
+        <p class="eyebrow">Artificial Life &nbsp; / &nbsp; NKp landscapes</p>
+        <h1>Can revisits predict<br> a way <em>off the plateau?</em></h1>
+        <p>A search can change its bit string without changing its score. When it returns to a string it has seen before, should it try a larger mutation?</p>
+        <div class="hero-links">
+          <a class="light" href="feedback.html#online">Compare searches</a>
+          <a class="replay" href="results_dashboard.html#explorer">Replay a search</a>
+          <a class="replay" href="feedback.html#robot">Watch the robot</a>
+        </div>
+      </div>
+      <div class="experiment">
+        <div class="between"><h2>One bit, two outcomes</h2><span class="record">Recorded example</span></div>
+        <div id="traceChoice" class="switch" role="group" aria-label="Starting genotype">
+          <button data-side="0">Before drift</button><button data-side="1" aria-pressed="true">After drift</button>
+        </div>
+        <div id="trace" aria-live="polite"></div>
+        <p id="traceNote"></p>
+        <details><summary>Inspect the recorded steps</summary><p id="traceSource"></p></details>
+      </div>
+    </div>
+  </section>
+  <section id="escape" class="wrap section">
+    <div class="intro">
+      <p class="eyebrow">Experiment &nbsp; / &nbsp; Mutation size</p>
+      <h2>When does a wider move help?</h2>
+      <p>Compare the probability of at least one strict improvement from the same starting states. The mixed operator flips two bits on 25% of attempts and one bit otherwise.</p>
+    </div>
+    <div class="controls">
+      <label>Checkpoint group<select id="group">
+        <option value="all">All checkpoints</option><option value="closed">Closed · below optimum</option><option value="open">Open · below optimum</option>
+        <option value="with_revisit">Recent revisit</option><option value="without_revisit">No recent revisit</option>
+        <option value="netcrawler">One-bit history</option><option value="stagnation">Stagnation history</option>
+        <optgroup label="Evaluation number" id="times"></optgroup><optgroup label="NKp settings" id="settings"></optgroup>
+      </select></label>
+      <div><span class="label">Future proposals</span><div id="horizons" class="switch" role="group" aria-label="Future proposals">
+        <button>1</button><button>8</button><button aria-pressed="true">32</button><button>128</button></div></div>
+      <button class="link" id="reset">Reset view</button>
+    </div>
+    <div class="comparison">
+      <div>
+        <div class="between chart-heading"><strong>Chance of improvement</strong><span id="scale"></span></div>
+        <div id="bars"></div>
+        <p class="note" id="sampleSize"></p>
+      </div>
+      <aside aria-live="polite"><div class="label">Mixed minus one bit</div>
+        <div id="effect" class="big"></div><div id="interval"></div><p id="explain"></p></aside>
+    </div>
+    <p class="note">An open component has at least one route to an improving one-bit move via equal-fitness states. A closed component has none. This classification requires access to the landscape and is used only after the search.</p>
+    <details class="more" open><summary>Where does the difference come from?</summary>
+      <p>Replace one in four one-bit attempts in expectation. First let that time slot pass. Then allow an improving pair of flips. Finally, allow a neutral pair as well. The three changes add up to the total above.</p>
+      <div id="mechanism" class="parts"></div>
+      <p id="drift"></p>
+      <p class="note">An idle slot is an analytical control. The contributions depend on the order in which the rules are restored. Each horizon starts again at the checkpoint. Intervals are available for the 32-proposal comparison across all, closed and open checkpoints.</p>
+    </details>
+  </section>
+  <section class="tint" id="memory"><div class="wrap section">
+    <p class="eyebrow">Experiment &nbsp; / &nbsp; Search history</p>
+    <h2>What does a return tell us?</h2>
+    <div class="twocol">
+      <article><h3>Choosing a mutation</h3>
+        <p>The two predictors saw the same search histories. Both knew the fitness, time since improvement and number of neutral moves. One also knew how often a neutral move returned to a genotype seen since the last improvement.</p>
+        <div id="decisions"></div>
+        <p class="note" id="decisionNote"></p>
+        <a href="feedback.html#input">Change just the return count</a>
+      </article>
+      <article><h3>Detecting when drift is necessary</h3>
+        <p>On 640 other landscapes, a test checked whether any improvement within 32 mixed proposals first required a neutral move. Select a rule and see what it catches.</p>
+        <label>Flag a state after<select id="rule"><option value="revisit">A return to a visited genotype</option><option value="any_neutral">At least one neutral move</option><option value="two_neutral">At least two neutral moves</option></select></label>
+        <div id="detector" aria-live="polite"></div>
+        <p class="note">All 10,240 checkpoints are included. The 191 positive checkpoints came from 56 landscapes. An alert signals an increased chance of needing drift. Most alerts are false.</p>
+      </article>
+    </div>
+    <section class="more" id="counter">
+      <p class="eyebrow">Exploratory replay &nbsp; / &nbsp; Memory</p>
+      <h3>When does a return stop telling us anything new?</h3>
+      <div class="twocol">
+        <div>
+          <div class="switch" id="memoryChoice" role="group" aria-label="When memory starts">
+            <button data-memory="revisit" aria-pressed="true">Last improvement</button>
+            <button data-memory="local" aria-pressed="false">Recent window</button>
+          </div>
+          <p class="note">Share of windows with neutral movement that also contained a return. The labels show the evaluation number.</p>
+          <div id="memoryBars"></div>
+        </div>
+        <div aria-live="polite">
+          <p id="memoryExplanation"></p>
+          <div id="memoryResults"></div>
+        </div>
+      </div>
+      <p class="note">The recorded rule remembers all genotypes since the last improvement. Short memory starts immediately before the latest 2N attempts, or at the last improvement if later. Both rules count moves in the same recent window. The replay changes how we count, leaving the search trajectory fixed.</p>
+    </section>
+    <details class="more"><summary>How were these results checked?</summary>
+      <p>The memory comparison reuses the 640-landscape sample. Grouping active windows by neutral-move count, evaluation, parameter setting and search policy left only 40 of 336 groups with examples both with and without a return. This limits conclusions about the independent role of revisits.</p>
+      <p>The first comparison used 320 fresh landscapes, two starts, two history policies and four checkpoints per trajectory. All 5,120 checkpoints include repeats and optima. A separate calculation reproduced the original 32-step probabilities to within 10⁻¹⁴. Predictions were frozen before testing.</p>
+      <p>The second comparison used a separate set of 640 landscapes. Each interval uses 10,000 paired bootstrap samples of whole landscapes within eight settings. Repeated checkpoints stay together. These checks estimate short-term escape under fixed operators. The SATLIB study below measures final search performance.</p>
+    </details>
+  </div></section>
+  <section class="wrap section" id="sat">
+    <p class="eyebrow">Application &nbsp; / &nbsp; MAX-3SAT</p>
+    <h2>Did the search solve more formulas?</h2>
+    <div class="twocol">
+      <article><h3>Online control on SATLIB</h3>
+        <p>Both online controllers solved <strong>308 of 600 starts</strong>. Five paired starts were solved only with revisit information, and five only without it. In 587 pairs the final scores tied.</p>
+        <p>The primary measure was final loss. Using revisits reduced the mean fraction of unsatisfied clauses by 0.00153 percentage points. The 95% interval ran from −0.01465 to +0.01878, so a reliable advantage remains unestablished.</p>
+        <p>Before or at the first solution, or by the budget limit, 137 pairs reached different assignments. In 136 the first split left both scores unchanged. Only 13 pairs ended with different scores.</p>
+        <a href="feedback.html#online">Follow paired searches and compare training budgets</a>
+      </article>
+      <article><h3>Check a run file</h3>
+        <p>Open either SATLIB <code>test_runs.csv</code> export or try the recorded example. Your browser reads the file locally.</p>
+        <div class="upload"><button type="button" id="example">Inspect example</button><label class="file">Choose CSV<input id="file" type="file" accept=".csv,text/csv"></label></div>
+        <p id="status" aria-live="polite"></p><div class="scroll"><table id="results" hidden>
+          <thead><tr><th>Policy</th><th>Runs</th><th>Solved</th><th>Mean loss (%)</th></tr></thead><tbody></tbody></table></div>
+        <p class="note">Loss is the fraction of unsatisfied clauses. This view averages starts directly. Paired estimates use the formula as the independent unit.</p>
+      </article>
+    </div>
+  </section>
+  <section class="wrap section resources" id="resources">
+    <h2>Explore the evidence</h2>
+    <div class="resources-grid">
+      <a href="results_dashboard.html#explorer">Watch a mutation happen</a>
+      <a href="feedback.html#input">Test the NKp predictor</a>
+      <a href="feedback.html#online">Follow two MAX-3SAT searches</a>
+      <a href="feedback.html#robot">Sandbox robot and motion</a>
+      <a href="feedback.html#review">Methods and limitations</a>
+      <button class="link" id="export">Download group averages · CSV</button>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Neutral drift lab · AI-assisted educational demonstration · <a href="https://github.com/skydayrainy/neutral-drift-lab" style="color:inherit">GitHub</a></div></footer>
+<script src="lab.js"></script>
+</body></html>
