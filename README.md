@@ -1,4 +1,4 @@
-# Artificial life pproject
+# Artificial life project
 
 [Explore the interactive site](https://skydayrainy.github.io/neutral-drift-lab/) · [Replay an NKp search](https://skydayrainy.github.io/neutral-drift-lab/results_dashboard.html#explorer) · [Robot demonstration](https://skydayrainy.github.io/neutral-drift-lab/feedback.html#robot)
 
