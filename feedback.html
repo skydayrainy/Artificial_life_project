@@ -139,6 +139,62 @@ a{overflow-wrap:anywhere}
  .opener,.sectionline{padding:16px 0}.scroller{overflow:visible}
  .plane,.chartsvg{max-width:420px} tr{break-inside:avoid}
 }
+#robot .opener{padding:26px 0 0}
+#robot .opener p:last-child{margin-top:12px}
+#robotTitle{max-width:33ch;font-size:clamp(2.05rem,3vw,3rem)}
+#robotChoice{align-items:center;margin:17px 0}
+#robotChoice a{margin-left:auto;font-weight:600;font-size:.94rem}
+#robot .pair{gap:18px;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr)}
+#robot .pair .box{padding:clamp(16px,2vw,24px)}
+#robot .timebox{margin:10px 0 0;font-variant-numeric:tabular-nums}
+#robot .timebox input{display:block;margin:4px 0 0;min-height:24px}
+#clockLabel{color:var(--accent)}
+#robotData,#distance{font-variant-numeric:tabular-nums}
+#robotReason{margin:10px 0 15px}
+#robot .tagline{margin:5px 0 0}
+#robot .plane{max-height:clamp(255px,39vh,420px)}
+#robot .pilot-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 6px}
+.pilot-controls button,.pilot-controls select{font-size:.92rem;min-height:40px;padding:7px 12px;margin:0}
+#motionToggle{min-width:5.4rem}
+#motionReset{background:white;color:var(--forest);border:1px solid #91a79b}
+.pilot-controls label{color:var(--dim);font-size:.9rem;margin-left:auto}
+#plots{margin-top:32px;padding-bottom:0}
+#plots h2{margin-bottom:8px}
+#plots .pair{align-items:center}
+#plots .plot-sheet{background:#fff;border-radius:12px;border:1px solid var(--edge);overflow:hidden}
+#savedGraph{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}
+#plots figcaption{padding:10px clamp(0px,1.8vw,24px)}
+#plots .plot-links{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:.94rem;font-weight:600}
+#plots .plot-links a:first-child{background:var(--forest);padding:9px 14px;border-radius:6px;color:white;text-decoration:none}
+#plots .plot-links a:first-child:hover{text-decoration:underline}
+#plotPicker button{display:inline-flex;align-items:center;gap:8px}
+#plotPicker span{font-variant-numeric:tabular-nums;font-size:.78rem;color:var(--accent)}
+#plotPicker [aria-pressed=true] span{color:var(--lime)}
+#plotPicker{margin:18px 0}
+#robot .backMotion{display:inline-block;margin-top:18px;font-weight:600}
+@media(max-width:860px){
+ #robot .pair{grid-template-columns:minmax(0,1fr)}
+ #robotChoice a{margin:4px 0}
+ #robot .plane{max-height:none}
+ #plots figcaption{padding:0 0 8px}
+}
+@media(max-width:540px){
+ #robot .opener{padding:18px 0 0}
+ #robot .opener p:last-child{font-size:.94rem}
+ #robot .opener .kind{font-size:.69rem;margin-bottom:6px}
+ #robotChoice button{font-size:.83rem}
+ #robotChoice{margin:12px 0}
+ #robotChoice a{font-size:.85rem}
+ #robot .pair .box{padding:14px}
+ .pilot-controls label{display:none}
+ .pilot-controls select{margin-left:auto}
+ .pilot-controls button,.pilot-controls select{padding:6px 10px;font-size:.9rem}
+ #plotPicker{display:grid;grid-template-columns:1fr 1fr}
+ #plotPicker button{font-size:.82rem;text-align:left;padding:8px}
+ #plotPicker button:first-child{grid-column:1 / -1}
+}
+@media(max-width:350px){#plotPicker{grid-template-columns:1fr}.pilot-controls select{margin-left:0}}
+@media print{.pilot-controls,#robotChoice a,.plot-links,.backMotion{display:none!important}#robot #plotPicker button[aria-pressed=false]{display:none}}
 </style>
 </head>
 <body>
@@ -279,29 +335,66 @@ a{overflow-wrap:anywhere}
 <div class="opener">
 <p class="kind">Sandbox &nbsp; / &nbsp; Lab 1 · demonstration only</p>
 <h1 id="robotTitle">Can a robot turn while ignoring the light?</h1>
-<p>All four sensor weights are zero in these three checks. The vehicle can still turn if the two wheels move at different speeds. Compare the commands with the measured motor speeds.</p>
+<p>All four sensor weights are zero. Watch the wheels. Can a steady motor command produce a curved path?</p>
 </div>
 <div class="actions" id="robotChoice" role="group" aria-label="Sandbox lab settings">
 <button type="button" data-value="archive">Archive defaults</button>
 <button type="button" data-value="bias">Equal bias only</button>
 <button type="button" data-value="shot">Bias + left motor noise</button>
+<a href="#plots">View five saved plots</a>
 </div>
 <div class="pair">
 <figure class="box">
 <div class="between"><h3>Recorded path</h3><span class="sublabel" id="robotScale"></span></div>
 <svg class="plane" id="path" viewBox="0 0 490 340" role="img" aria-label="Robot position and path relative to a light at the origin"></svg>
+<div class="pilot-controls" role="group" aria-label="Robot playback">
+<button type="button" id="motionToggle" aria-controls="path clock">Play</button>
+<button type="button" id="motionReset" aria-controls="path clock">Reset</button>
+<label for="motionSpeed">Speed</label>
+<select id="motionSpeed" aria-label="Playback speed">
+<option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+</select>
+</div>
+<div class="timebox"><label for="clock">Simulation time <output id="clockLabel" for="clock" aria-live="off"></output></label>
+<input type="range" id="clock" min="0" max="400" step="1" value="0" aria-label="Simulation time, half-unit steps">
+<div class="scale"><span>0</span><span>100</span><span>200</span></div></div>
 <div class="tagline"><span style="--c:#c78e18">Light</span><span style="--c:#647b72">Start</span><span style="--c:#146450">Path</span><span style="--c:#98431b">Current position</span></div>
-<figcaption class="caption">Axes use the same scale in x and y. The straight run uses a wider view. Pale lines show the remainder of the recorded path.</figcaption>
+<figcaption class="caption">The pale line shows the remaining path. The straight run uses a wider scale. The icon follows the direction of travel, which can differ from the robot’s heading.</figcaption>
 </figure>
 <article class="box"><p class="kind">Same initial pose &nbsp; / &nbsp; Seed 38402</p>
 <h3 id="robotHeadline"></h3><p id="robotReason"></p>
 <div id="robotData" class="meters"></div>
-<div class="timebox"><label for="clock">Simulation time <output id="clockLabel" for="clock"></output></label>
-<input type="range" id="clock" min="0" max="400" step="1" value="294" aria-label="Simulation time, half-unit steps">
-<div class="scale"><span>0</span><span>100</span><span>200</span></div></div>
 <p id="distance" class="caption"></p>
+<p class="caption">Pause and switch settings to compare the same time. Drag the slider to inspect any of the 401 samples. At 1× the full replay lasts 20 seconds.</p>
 </article></div>
 <p class="callout"><strong>What transfers to the project?</strong> A curved trajectory alone cannot tell us whether the sensors control the motors. In the search, frequent returns alone cannot tell us whether they influence mutation choices. The NKp input check isolates one signal. The SATLIB check follows the decisions through to the final score.</p>
+<section class="sectionline" id="plots" aria-labelledby="plotsHeading">
+<p class="kind">Sandbox &nbsp; / &nbsp; Saved figures</p>
+<h2 id="plotsHeading">One run, five plots</h2>
+<p class="caption">These figures come from a separate Lab 1 run with left motor noise. Its starting pose and noise differ from the replay. The numbers follow the original figures.</p>
+<div class="actions" id="plotPicker" role="group" aria-label="Choose a saved plot">
+<button type="button" data-value="01"><span>01</span>Path</button>
+<button type="button" data-value="02"><span>02</span>Raw phase plot</button>
+<button type="button" data-value="04"><span>04</span>Filtered phase plot</button>
+<button type="button" data-value="05"><span>05</span>Raw rates</button>
+<button type="button" data-value="06"><span>06</span>Filtered rates</button>
+</div>
+<figure class="pair">
+<a class="plot-sheet" href="graphs/01-trajectory.png" id="graphZoom" target="_blank" rel="noopener" aria-label="Open the selected image in a new tab"><img id="savedGraph" loading="lazy" src="graphs/01-trajectory.png" alt="Recorded robot path around a light"></a>
+<figcaption>
+<div aria-live="polite" aria-atomic="true">
+<p class="kind" id="figureLabel">Figure 1</p>
+<h3 id="figureTitle">Where did the robot go?</h3>
+<p id="figureText"></p>
+</div>
+<div class="plot-links">
+<a href="graphs/01-trajectory.png" target="_blank" rel="noopener" id="graphOpen">Open full size</a>
+<a href="graphs/01-trajectory.png" download id="graphDownload">Download PNG</a>
+</div>
+</figcaption>
+</figure>
+<a href="#robot" class="backMotion">Back to robot playback</a>
+</section>
 <div class="sectionline" style="border:0">
 <h2>About the motion traces</h2>
 <p>Three recorded runs of a Braitenberg vehicle from Chris Johnson’s Sandbox Lab 1, version 1.4.1. The runs share a starting pose. Each display uses 401 samples at half-unit intervals. The colour and size of the markers are illustrative.</p>
@@ -531,15 +624,53 @@ function showTime(key){
 }
 buttonGroup('timePicker','all',showTime);
 
-let robotKey='shot';
+let robotKey='shot', frameId=0, previousTime=null, position=0;
+const motion=el('motionToggle'), clockInput=el('clock'), speedInput=el('motionSpeed');
+const prefersStill=window.matchMedia('(prefers-reduced-motion: reduce)');
+function updateMotionLabel(){
+ motion.textContent=frameId?'Pause':Number(clockInput.value)===Number(clockInput.max)?'Replay':'Play';
+}
+function stopMotion(){
+ if(frameId)cancelAnimationFrame(frameId);
+ frameId=0;previousTime=null;updateMotionLabel();
+}
+function motionFrame(now){
+ if(!frameId)return;
+ if(previousTime!==null)position+=Math.max(0,now-previousTime)*Number(speedInput.value)/50;
+ previousTime=now;
+ const end=Number(clockInput.max);
+ const next=Math.min(end,Math.floor(position));
+ if(next!==Number(clockInput.value)){clockInput.value=String(next);robotPlot();}
+ if(next===end){stopMotion();return;}
+ frameId=requestAnimationFrame(motionFrame);
+}
+function playMotion(){
+ if(frameId||el('robot').hidden||document.hidden)return;
+ if(Number(clockInput.value)>=Number(clockInput.max)){clockInput.value='0';robotPlot();}
+ position=Number(clockInput.value);previousTime=null;
+ frameId=requestAnimationFrame(motionFrame);
+ updateMotionLabel();
+}
+motion.addEventListener('click',()=>{if(frameId)stopMotion();else playMotion();});
+el('motionReset').addEventListener('click',()=>{
+ stopMotion();clockInput.value='0';robotPlot();updateMotionLabel();
+});
+speedInput.addEventListener('change',()=>{previousTime=null;});
+clockInput.addEventListener('input',()=>{stopMotion();robotPlot();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMotion();});
+window.addEventListener('pagehide',stopMotion);
+if(prefersStill.addEventListener)prefersStill.addEventListener('change',e=>{if(e.matches)stopMotion();});
 function showRobot(key){
- robotKey=key;
+ const keepPlaying=!!frameId;
+ stopMotion();
+ robotKey=key;clockInput.max=String(robots[key].pts.length-1);
  const desc={
  archive:['The motors stay still','Both biases and all weights are zero. The sensors register the light, but the commands stay at zero.'],
  bias:['The vehicle drives straight','Both biases are one. The motors approach the same speed. Even if the path passes the light, the sensors cannot steer.'],
  shot:['One noisy wheel bends the path','Both commands stay at one after the first update. Brownian disturbance acts on the left motor. The light readings can change without controlling the wheels.']
  };
  put('robotHeadline',desc[key][0]);put('robotReason',desc[key][1]);robotPlot();
+ if(keepPlaying)playMotion();
 }
 function robotPlot(){
  const rec=robots[robotKey],pts=rec.pts,i=Number(el('clock').value), p=pts[i],s=el('path');
@@ -562,7 +693,18 @@ function robotPlot(){
  dot(0,0,14,'#fff0bd','none');dot(0,0,6,'#c78e18');
  poly(pts.slice(0,i+1),'#146450',2.4);
  dot(pts[0][0],pts[0][1],8,'white','#647b72',2);
- dot(p[0],p[1],5.6,'#98431b');
+ const before=pts[Math.max(0,i-1)],after=pts[Math.min(pts.length-1,i+1)];
+ const dx=after[0]-before[0],dy=before[1]-after[1];
+ const angle=dx||dy?Math.atan2(dy,dx)*180/Math.PI:180;
+ const car=draw(s,'g',{transform:'translate('+px(p[0])+' '+py(p[1])+') rotate('+angle+')'});
+ draw(car,'circle',{r:14,fill:'white','fill-opacity':.83});
+ draw(car,'rect',{x:-9,y:-8,width:17,height:16,rx:5,fill:'#145345',stroke:'#fff','stroke-width':1.2});
+ for(const side of [-1,1]){
+  draw(car,'rect',{x:-7,y:side*8-2,width:13,height:4,rx:1.5,fill:'#112e2a'});
+  segment(car,5,side*3,10,side*5,'#143e34',1.7);
+  draw(car,'circle',{cx:10,cy:side*5,r:2.3,fill:'#cc5c24',stroke:'#fff','stroke-width':.8});
+ }
+ draw(car,'circle',{r:3.7,fill:'#e4793d',stroke:'#fff','stroke-width':1.2});
  put('robotScale','Grid step '+step+' units');
  const t=(i/2).toFixed(1);
  s.setAttribute('aria-label','At time '+t+' the vehicle is at x = '+p[0]+', y = '+p[1]+'. The light is at the origin.');
@@ -574,10 +716,59 @@ function robotPlot(){
   grid.append(make('span',a),make('b',b),make('b',d));
  }
 }
-el('clock').addEventListener('input',robotPlot);buttonGroup('robotChoice','shot',showRobot);
+buttonGroup('robotChoice','shot',showRobot);
+const figures={
+ "01": [
+  "01-trajectory.png",
+  "Path",
+  "Where did the robot go?",
+  "A coloured path starts to the right of a yellow light, loops across the arena and ends below the light.",
+  "The yellow disc marks the light. The black dot marks the start and the red line shows the initial heading. Trace the colour along the path. One motor is disturbed, so a turn can happen even with zero sensor weights."
+ ],
+ "02": [
+  "02-phase-raw.png",
+  "Raw phase plot",
+  "What do the two sensors see?",
+  "A phase plot with steep jumps in the rate of change of the left minus right light reading.",
+  "Read left minus right light on the horizontal axis and its rate of change on the vertical axis. Differencing the raw signal makes abrupt changes stand out. The colour bar tracks time and the red star marks the final sample."
+ ],
+ "04": [
+  "04-phase-smoothed.png",
+  "Filtered phase plot",
+  "What survives smoothing?",
+  "The sensor difference plotted against its rate of change after filtering the two signals.",
+  "Compare with Figure 2. The same readings were filtered before taking their difference and its rate of change. Check the axis limits. The smoother loops describe the filtered signal and do not establish a stable orbit."
+ ],
+ "05": [
+  "05-sensor-rates-raw.png",
+  "Raw rates",
+  "When do the readings change fastest?",
+  "Two rate traces with a sharp negative change in the left sensor near time 35.",
+  "Look near time 35. The left signal changes sharply. Although the original axis label says “Activation”, the lab plots the change in each reading divided by the 0.1 time step. A negative value means the reading is falling."
+ ],
+ "06": [
+  "06-sensor-rates-smoothed.png",
+  "Filtered rates",
+  "What did the filter change?",
+  "The rates of the filtered left and right sensor readings plotted over the same 200 time units.",
+  "Compare the time of the dip with Figure 5 and check the vertical scale. Filtering spreads the dip over time and reduces its peak magnitude. This forward and backward filter uses future samples, so it is an offline diagnostic."
+ ]
+};
+buttonGroup('plotPicker','01',key=>{
+ const [file,label,title,alt,caption]=figures[key],source='graphs/'+file;
+ const img=el('savedGraph');
+ img.alt=alt;img.src=source;
+ put('figureLabel','Figure '+Number(key)+' · '+label);
+ put('figureTitle',title);put('figureText',caption);
+ for(const id of ['graphZoom','graphOpen','graphDownload'])el(id).setAttribute('href',source);
+ el('graphDownload').setAttribute('download',file);
+});
 const tabs=['online','input','robot','review'];
 function selectSection(){
+ stopMotion();
  let active=location.hash.slice(1);
+ const plots=active==='plots';
+ if(plots)active='robot';
  if(!tabs.includes(active))active='online';
  for(const tab of tabs)el(tab).hidden=active!==tab;
  el('cases').hidden=active!=='online';
@@ -585,10 +776,16 @@ function selectSection(){
   if(a.hash==='#'+active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  }
  document.title=({online:'SATLIB paths',input:'NKp decisions',robot:'Sandbox lab',review:'Review'})[active]+' · Neutral drift lab';
+ if(plots){el('plots').scrollIntoView({block:'start',behavior:'instant'});return;}
  window.scrollTo({top:0,behavior:'instant'});
+ if(active==='robot'&&!prefersStill.matches)playMotion();
 }
 addEventListener('hashchange',selectSection);selectSection();
-addEventListener('pageshow',()=>{if(location.hash)window.scrollTo({top:0,behavior:'instant'})});
+addEventListener('pageshow',e=>{
+ if(e.persisted)return;
+ if(location.hash==='#plots')el('plots').scrollIntoView({block:'start',behavior:'instant'});
+ else if(location.hash)window.scrollTo({top:0,behavior:'instant'});
+});
 </script>
 </body>
 </html>
